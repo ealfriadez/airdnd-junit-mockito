@@ -3,6 +3,7 @@ package com.debuggeandoideas.airdnd.service;
 import com.debuggeandoideas.airdnd.Services.BookingService;
 import com.debuggeandoideas.airdnd.Services.PaymentService;
 import com.debuggeandoideas.airdnd.Services.RoomService;
+import com.debuggeandoideas.airdnd.dto.BookingDto;
 import com.debuggeandoideas.airdnd.helpers.MailHelper;
 import com.debuggeandoideas.airdnd.repositories.BookingRepository;
 import com.debuggeandoideas.airdnd.utils.DataDummy;
@@ -17,7 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class BookingServiceTest {
@@ -47,17 +48,46 @@ public class BookingServiceTest {
     }
 
     @Test
-    @DisplayName("booking should works")
-    void booking(){
+    @DisplayName("booking happy path should works")
+    void bookingHappyPath(){
         final var roomId = UUID.randomUUID().toString();
-        when(this.roomServiceMock.findAvailableRoom(DataDummy.default_booking_1))
-                .thenReturn(DataDummy.default_rooms_list.get(0));
-        when(this.bookingRepositoryMock.save(DataDummy.default_booking_1))
-                .thenReturn(roomId);
+        /*when(this.roomServiceMock.findAvailableRoom(DataDummy.default_booking_1))
+                .thenReturn(DataDummy.default_rooms_list.get(0));*/
+
+        doReturn(DataDummy.default_rooms_list.get(0))
+                .when(this.roomServiceMock).findAvailableRoom(DataDummy.default_booking_1);
+
+        /*when(this.bookingRepositoryMock.save(DataDummy.default_booking_1))
+                .thenReturn(roomId);*/
+
+        doReturn(roomId)
+                .when(this.bookingRepositoryMock).save(DataDummy.default_booking_1);
+
+        doNothing()
+                .when(this.roomServiceMock).bookRoom(anyString());
 
         var result = this.bookingService.booking(DataDummy.default_booking_1);
 
         assertEquals(roomId, result);
+
+        verify(this.roomServiceMock, times(1)).findAvailableRoom(any(BookingDto.class));
+        verify(this.bookingRepositoryMock, times(1)).save(any(BookingDto.class));
+        verify(this.roomServiceMock, times(1)).bookRoom(anyString());
+    }
+
+    @Test
+    @DisplayName("booking unhappy path should works")
+    void bookingUnHappyPath(){
+        final var roomId = UUID.randomUUID().toString();
+
+        doReturn(DataDummy.default_rooms_list.get(0))
+                .when(this.roomServiceMock).findAvailableRoom(DataDummy.default_booking_1);
+
+        doThrow(new IllegalArgumentException("Max 3 guest"))
+                .when(this.paymentServiceMock).pay(any(BookingDto.class), anyDouble());
+
+        var result = this.bookingService.booking(DataDummy.default_booking_1);
+
     }
 
 }
