@@ -11,13 +11,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -27,7 +30,8 @@ public class BookingServiceTest {
     private PaymentService paymentServiceMock;
     @Mock
     private RoomService roomServiceMock;
-    @Mock
+    //@Mock
+    @Spy
     private BookingRepository bookingRepositoryMock;
     @Mock
     private MailHelper mailHelperMock;
@@ -78,16 +82,19 @@ public class BookingServiceTest {
     @Test
     @DisplayName("booking unhappy path should works")
     void bookingUnHappyPath(){
-        final var roomId = UUID.randomUUID().toString();
 
         doReturn(DataDummy.default_rooms_list.get(0))
-                .when(this.roomServiceMock).findAvailableRoom(DataDummy.default_booking_1);
+                .when(this.roomServiceMock).findAvailableRoom(DataDummy.default_booking_3);
 
-        doThrow(new IllegalArgumentException("Max 3 guest"))
-                .when(this.paymentServiceMock).pay(any(BookingDto.class), anyDouble());
+        /*doThrow(new IllegalArgumentException("Max 3 guest"))
+                .when(this.paymentServiceMock).pay(eq(DataDummy.default_booking_3), eq(320.0));*/
 
-        var result = this.bookingService.booking(DataDummy.default_booking_1);
+        when(this.paymentServiceMock.pay(any(BookingDto.class), anyDouble()))
+                .thenThrow(new IllegalArgumentException("Max 3 guest"));
 
+
+        Executable executable = () -> this.bookingService.booking(DataDummy.default_booking_3);
+        assertThrows(IllegalArgumentException.class, executable);
     }
 
 }
