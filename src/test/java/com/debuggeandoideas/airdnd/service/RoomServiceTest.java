@@ -12,8 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class RoomServiceTest {
@@ -25,7 +24,7 @@ public class RoomServiceTest {
 
     @BeforeEach
     void init(){
-        this.roomRepositoryMock = spy(RoomRepository.class);
+        this.roomRepositoryMock = mock(RoomRepository.class);
         this.roomService = new RoomService(this.roomRepositoryMock);
     }
 
